@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .balance-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .balance-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .balance-item-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .balance-item-amount {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .income {
+            color: #4ade80;
+        }
+
+        .expense {
+            color: #f87171;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4b5563;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-add:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calculator {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-calculator:hover {
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .transaction-item:hover {
+            transform: translateX(5px);
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-category {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 3px;
+        }
+
+        .transaction-description {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 3px;
+        }
+
+        .transaction-date {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .transaction-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 12px;
+        }
+
+        /* Calculator Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 300px;
+            width: 90%;
+        }
+
+        .calc-display {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            min-height: 60px;
+            word-wrap: break-word;
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f3f4f6;
+            transition: all 0.2s;
+        }
+
+        .calc-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+
+        .calc-btn.operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .calc-btn.operator:hover {
+            background: #5568d3;
+        }
+
+        .calc-btn.equals {
+            background: #10b981;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .calc-btn.equals:hover {
+            background: #059669;
+        }
+
+        .calc-btn.clear {
+            background: #ef4444;
+            color: white;
+        }
+
+        .calc-btn.clear:hover {
+            background: #dc2626;
+        }
+
+        .calc-btn.use {
+            background: #8b5cf6;
+            color: white;
+            grid-column: span 4;
+            margin-top: 10px;
+        }
+
+        .calc-btn.use:hover {
+            background: #7c3aed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            .balance-amount {
+                font-size: 28px;
+            }
+            
+            .balance-item-amount {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>💰 Money Tracker</h1>
+            
+            <div class="balance-section">
+                <div class="balance-label">Saldo Anda</div>
+                <div class="balance-amount" id="totalBalance">Rp 0</div>
+                
+                <div class="balance-grid">
+                    <div class="balance-item">
+                        <div class="balance-item-label">Pemasukan</div>
+                        <div class="balance-item-amount income" id="totalIncome">Rp 0</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-item-label">Pengeluaran</div>
+                        <div class="balance-item-amount expense" id="totalExpense">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Deskripsi</label>
+                <input type="text" id="description" placeholder="Contoh: Makan siang">
+            </div>
+
+            <div class="input-group">
+                <label>Jumlah (Rp)</label>
+                <input type="text" id="amount" placeholder="0" readonly>
+            </div>
+
+            <div class="input-group">
+                <label>Kategori</label>
+                <select id="category">
+                    <option value="Makanan">🍔 Makanan</option>
+                    <option value="Transport">🚗 Transport</option>
+                    <option value="Belanja">🛒 Belanja</option>
+                    <option value="Tagihan">📄 Tagihan</option>
+                    <option value="Hiburan">🎮 Hiburan</option>
+                    <option value="Kesehatan">💊 Kesehatan</option>
+                    <option value="Pemasukan">💵 Pemasukan</option>
+                    <option value="Lainnya">📌 Lainnya</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Tipe</label>
+                <select id="type">
+                    <option value="expense">Pengeluaran</option>
+                    <option value="income">Pemasukan</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculator" onclick="openCalculator()">🧮 Kalkulator</button>
+                <button class="btn-add" onclick="addTransaction()">➕ Tambah</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h1>📋 Riwayat Transaksi</h1>
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <p>Belum ada transaksi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Modal -->
+    <div class="modal" id="calculatorModal">
+        <div class="calculator">
+            <h1 style="font-size: 20px; margin-bottom: 15px;">🧮 Kalkulator</h1>
+            <div class="calc-display" id="calcDisplay">0</div>
+            <div class="calc-buttons">
+                <button class="calc-btn clear" onclick="clearCalc()">C</button>
+                <button class="calc-btn" onclick="deleteCalc()">⌫</button>
+                <button class="calc-btn operator" onclick="appendCalc('/')">/</button>
+                <button class="calc-btn operator" onclick="appendCalc('*')">×</button>
+                
+                <button class="calc-btn" onclick="appendCalc('7')">7</button>
+                <button class="calc-btn" onclick="appendCalc('8')">8</button>
+                <button class="calc-btn" onclick="appendCalc('9')">9</button>
+                <button class="calc-btn operator" onclick="appendCalc('-')">-</button>
+                
+                <button class="calc-btn" onclick="appendCalc('4')">4</button>
+                <button class="calc-btn" onclick="appendCalc('5')">5</button>
+                <button class="calc-btn" onclick="appendCalc('6')">6</button>
+                <button class="calc-btn operator" onclick="appendCalc('+')">+</button>
+                
+                <button class="calc-btn" onclick="appendCalc('1')">1</button>
+                <button class="calc-btn" onclick="appendCalc('2')">2</button>
+                <button class="calc-btn" onclick="appendCalc('3')">3</button>
+                <button class="calc-btn" onclick="appendCalc('0')">0</button>
+                
+                <button class="calc-btn equals" onclick="calculateResult()">=</button>
+                <button class="calc-btn" onclick="appendCalc('.')">.</button>
+                
+                <button class="calc-btn use" onclick="useCalculatorResult()">Gunakan Hasil</button>
+            </div>
+            <button class="calc-btn clear" onclick="closeCalculator()" style="margin-top: 10px; width: 100%;">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let calcValue = '0';
+
+        function formatRupiah(number) {
+            return 'Rp ' + number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function updateBalance() {
+            let income = 0;
+            let expense = 0;
+
+            transactions.forEach(transaction => {
+                if (transaction.type === 'income') {
+                    income += transaction.amount;
+                } else {
+                    expense += transaction.amount;
+                }
+            });
+
+            const balance = income - expense;
+
+            document.getElementById('totalBalance').textContent = formatRupiah(balance);
+            document.getElementById('totalIncome').textContent = formatRupiah(income);
+            document.getElementById('totalExpense').textContent = formatRupiah(expense);
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('transactionList');
+            
+            if (transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <p>Belum ada transaksi</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactions.map((transaction, index) => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-category">${transaction.category}</div>
+                        <div class="transaction-description">${transaction.description}</div>
+                        <div class="transaction-date">${transaction.date}</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="transaction-amount ${transaction.type === 'income' ? 'income' : 'expense'}">
+                            ${transaction.type === 'income' ? '+' : '-'} ${formatRupiah(transaction.amount)}
+                        </div>
+                        <button class="transaction-delete" onclick="deleteTransaction(${index})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTransaction() {
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value.replace(/\./g, '')) || 0;
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+
+            if (!description || amount === 0) {
+                alert('Mohon isi deskripsi dan jumlah!');
+                return;
+            }
+
+            const transaction = {
+                description,
+                amount,
+                category,
+                type,
+                date: new Date().toLocaleString('id-ID', { 
+                    day: '2-digit', 
+                    month: 'short', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            transactions.unshift(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+            
+            updateBalance();
+            renderTransactions();
+        }
+
+        function deleteTransaction(index) {
+            if (confirm('Hapus transaksi ini?')) {
+                transactions.splice(index, 1);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                updateBalance();
+                renderTransactions();
+            }
+        }
+
+        // Calculator Functions
+        function openCalculator() {
+            document.getElementById('calculatorModal').classList.add('active');
+        }
+
+        function closeCalculator() {
+            document.getElementById('calculatorModal').classList.remove('active');
+        }
+
+        function appendCalc(value) {
+            if (calcValue === '0' && value !== '.') {
+                calcValue = value;
+            } else {
+                calcValue += value;
+            }
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function clearCalc() {
+            calcValue = '0';
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function deleteCalc() {
+            calcValue = calcValue.slice(0, -1) || '0';
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function calculateResult() {
+            try {
+                calcValue = eval(calcValue).toString();
+                document.getElementById('calcDisplay').textContent = calcValue;
+            } catch (error) {
+                calcValue = 'Error';
+                document.getElementById('calcDisplay').textContent = calcValue;
+                setTimeout(() => {
+                    calcValue = '0';
+                    document.getElementById('calcDisplay').textContent = calcValue;
+                }, 1000);
+            }
+        }
+
+        function useCalculatorResult() {
+            const result = parseFloat(calcValue);
+            if (!isNaN(result) && result > 0) {
+                document.getElementById('amount').value = Math.round(result).toString();
+                closeCalculator();
+                calcValue = '0';
+                document.getElementById('calcDisplay').textContent = calcValue;
+            } else {
+                alert('Hasil tidak valid!');
+            }
+        }
+
+        // Close calculator when clicking outside
+        document.getElementById('calculatorModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCalculator();
+            }
+        });
+
+        // Initialize
+        updateBalance();
+        renderTransactions();
+    </script>
+</body>
+</html>
